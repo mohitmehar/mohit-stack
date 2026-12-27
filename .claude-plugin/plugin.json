@@ -1,0 +1,11 @@
+{
+  "name": "mohit-stack",
+  "displayName": "Mohit Stack",
+  "version": "0.1.0",
+  "description": "From idea to reviewed pull request: hidden checks, a fresh reviewer, and limits the agent cannot lift by itself",
+  "author": { "name": "mohitmehar", "url": "https://github.com/mohitmehar" },
+  "homepage": "https://github.com/mohitmehar/mohit-stack",
+  "repository": "https://github.com/mohitmehar/mohit-stack",
+  "license": "MIT",
+  "keywords": ["workflow", "code-review", "testing", "safety", "planning"]
+}

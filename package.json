@@ -1,0 +1,10 @@
+{
+  "name": "mohit-stack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MStack: stress-test an idea, plan the build, then build it with checks the agent cannot edit",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test tests/*.test.mjs" }
+}

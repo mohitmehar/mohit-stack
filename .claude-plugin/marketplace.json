@@ -1,0 +1,12 @@
+{
+  "name": "mohit-stack",
+  "description": "Marketplace for the Mohit Stack plugin",
+  "owner": { "name": "mohitmehar" },
+  "plugins": [
+    {
+      "name": "mohit-stack",
+      "source": "./",
+      "description": "From idea to reviewed pull request: hidden checks, a fresh reviewer, and limits the agent cannot lift by itself"
+    }
+  ]
+}
