@@ -56,7 +56,7 @@ These are enforced by a script that runs before every tool call, not by instruct
 - The guard reads commands as text. It stops accidents and shortcuts, but it is not a sandbox and a determined attacker can get around it. For automated runs, also run the checks in CI, where the builder has no access.
 - The builder can still edit `.mstack/config.json`, which lists the project's own checks. You will see that in the diff. The hidden checks are the part it cannot touch.
 - **Tested:** the scripts and the guard, by the suite in `tests/` (`npm test`). **Not yet tested:** the skills and agents in a full real build. Treat 0.1.0 as a first version and tell us what breaks.
-- MStack has no automated GitHub work queue yet. That layer is planned.
+- The automated layer for GitHub (work queue, worker, outside checks) is in [`automation/`](automation/README.md). It is written but has not run yet.
 
 ## Files MStack keeps in your project
 

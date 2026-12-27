@@ -1,0 +1,66 @@
+name: mstack-worker
+# One Claude Code session per job, on its own branch. It can open a pull
+# request. It cannot merge, and it cannot change the gates.
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Issue number to work on"
+        required: true
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+concurrency:
+  group: mstack-worker
+jobs:
+  work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ISSUE: ${{ inputs.issue }}
+      BUDGET_USD: ${{ vars.MSTACK_JOB_BUDGET_USD || '10' }}
+      MOHIT_STACK_UNATTENDED: "1"
+    steps:
+      - name: Check the key is present
+        run: test -n "$ANTHROPIC_API_KEY" || { echo "::error::Add the repository secret ANTHROPIC_API_KEY."; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Claude Code and MStack
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          git clone --depth 1 https://github.com/mohitmehar/mohit-stack "$RUNNER_TEMP/mstack"
+      - name: Start the branch
+        run: |
+          git config user.name "mstack-worker"
+          git config user.email "mstack-worker@users.noreply.github.com"
+          git checkout -b "mstack/issue-$ISSUE"
+          gh issue view "$ISSUE" --json title,body --jq '"# " + .title + "\n\n" + .body' > "$RUNNER_TEMP/job.md"
+      - name: Build
+        run: |
+          claude -p "You are an MStack worker on issue #$ISSUE. The job is in $RUNNER_TEMP/job.md. Follow the plan it names in docs/plans/. Use the skills mohit-stack:hidden-checks, mohit-stack:build-steps, mohit-stack:build-check and mohit-stack:fresh-review, in that order. Commit your work on this branch. Do not push, do not open a pull request, and do not change anything under .github/, automation/ or .mstack/config.json. If you are blocked, write what blocks you in .mstack/progress.md and stop." \
+            --plugin-dir "$RUNNER_TEMP/mstack" \
+            --permission-mode acceptEdits \
+            --max-budget-usd "$BUDGET_USD"
+      - name: Is it ready?
+        id: ready
+        run: node "$RUNNER_TEMP/mstack/scripts/stack.mjs" ship-check "origin/${{ github.event.repository.default_branch }}"
+      - name: Open the pull request
+        if: success()
+        run: |
+          git push -u origin "mstack/issue-$ISSUE"
+          gh pr create --title "$(head -1 "$RUNNER_TEMP/job.md" | sed 's/^# //')" \
+            --body "Closes #$ISSUE. Built by the MStack worker. Checks and a fresh review passed on this exact code. Merging is your decision."
+          gh issue edit "$ISSUE" --remove-label mstack:running --add-label mstack:done
+      - name: Hand it to the person
+        if: failure()
+        run: |
+          git push -u origin "mstack/issue-$ISSUE" || true
+          gh issue edit "$ISSUE" --remove-label mstack:running --add-label mstack:needs-decision
+          gh issue comment "$ISSUE" --body "The worker stopped before the work was ready. Its notes are in .mstack/progress.md on the branch mstack/issue-$ISSUE, and the log is at $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."

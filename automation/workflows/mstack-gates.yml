@@ -1,0 +1,37 @@
+name: mstack-gates
+# Checks that run outside the agent, on the exact commit, and fail closed.
+# pull_request_target takes this file and the list of checks from the base
+# branch, so a pull request cannot rewrite its own gates. It holds no secrets.
+on:
+  pull_request_target:
+permissions:
+  contents: read
+jobs:
+  gates:
+    # Branches of this repo only. Pull requests from forks are not run.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get MStack and the base branch's rules
+        run: |
+          git clone --depth 1 https://github.com/mohitmehar/mohit-stack "$RUNNER_TEMP/mstack"
+          git show "origin/${{ github.base_ref }}:.mstack/config.json" > "$RUNNER_TEMP/config.json"
+      - name: Diff guard
+        if: startsWith(github.head_ref, 'mstack/')
+        run: node "$RUNNER_TEMP/mstack/automation/queue.mjs" gate "origin/${{ github.base_ref }}"
+      - name: Secret scan
+        run: node "$RUNNER_TEMP/mstack/scripts/stack.mjs" scan "origin/${{ github.base_ref }}"
+      - name: The project's checks, as listed on the base branch
+        run: |
+          node -e 'for (const c of JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).checks) console.log(c)' "$RUNNER_TEMP/config.json" > "$RUNNER_TEMP/checks.txt"
+          test -s "$RUNNER_TEMP/checks.txt" || { echo "::error::No checks are listed in .mstack/config.json on the base branch."; exit 1; }
+          while IFS= read -r check; do echo "> $check"; bash -c "$check"; done < "$RUNNER_TEMP/checks.txt"

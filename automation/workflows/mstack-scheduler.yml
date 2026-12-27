@@ -1,0 +1,22 @@
+name: mstack-scheduler
+# Picks the next job from the issue queue. Plain code, no model call.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  issues: write
+  actions: write
+  contents: read
+concurrency:
+  group: mstack-scheduler
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MSTACK_DAILY_JOBS: ${{ vars.MSTACK_DAILY_JOBS || '3' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node automation/queue.mjs schedule
