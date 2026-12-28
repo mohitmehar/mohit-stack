@@ -6,14 +6,28 @@ MStack is a plugin for [Claude Code](https://code.claude.com). It gives Claude a
 
 ## Install
 
-In Claude Code:
+Pick the way that fits how you use Claude. No terminal is needed for the first two.
+
+**In your Claude account (every device, including cloud sessions)**
+
+1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins).
+2. Add the marketplace `mohitmehar/mohit-stack`, then add the plugin **mohit-stack**.
+3. Start a new session.
+
+**In the Claude desktop app**
+
+1. In the **Code** tab, start a session on a local folder.
+2. Click **+** next to the prompt box and choose **Add plugins** (or **Plugins**, then **Browse plugins**).
+3. Add the marketplace `mohitmehar/mohit-stack`, select **mohit-stack** and choose your user account as the scope.
+
+**In the terminal**
 
 ```
 /plugin marketplace add mohitmehar/mohit-stack
 /plugin install mohit-stack@mohit-stack
 ```
 
-It needs Node 20 or later and git. Start a new session after installing.
+To check it worked, type `/mohit-stack:` in a new session. The skills should list. `/mohit-stack` alone is not a command: every skill has its own name after the colon. The build skills need Node 20 or later and git on the machine.
 
 ## The path
 
