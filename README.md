@@ -34,7 +34,7 @@ To check it worked, type `/mohit-stack:` in a new session. The skills should lis
 | Step | Skill | What you get |
 | --- | --- | --- |
 | 1. Worth building? | `/mohit-stack:office-hours` | A decision doc in `docs/decisions/`. The verdict can be "don't build this". |
-| 2. Plan | `/mohit-stack:autoplan` | One build plan in `docs/plans/` with options and trade-offs, for you to approve. |
+| 2. Plan | `/mohit-stack:autoplan` | First the few questions that would change the plan, each with a recommended answer. Then one build plan in `docs/plans/` with options and trade-offs, for you to approve. |
 | 2. Design | `/mohit-stack:three-designs` | Three different looks from three references. You pick. |
 | 3. Set the exam | `/mohit-stack:hidden-checks` | A separate agent writes checks from the plan and seals them where the builder cannot read them. |
 | 4. Build | `/mohit-stack:build-steps` | Small committed steps and a progress file, so a long build can stop and resume. |
