@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (30 December 2026)
 `/autoplan` now starts with a grill step: up to seven questions that would change the plan, each with a recommended answer, asked before the plan is written. The answers are recorded in the plan, and the ones that hold for later builds are saved as lessons. Skipped for small changes; in an unattended run the recommended answers are used and marked as assumed.
 
 Added `automation/`: the issue queue scheduler, the worker and gate workflows, and one-page role contracts. Not yet run on GitHub.
